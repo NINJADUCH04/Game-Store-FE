@@ -1,21 +1,23 @@
-import axios from 'axios';
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import axios, { InternalAxiosRequestConfig } from 'axios';
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000',
 });
 
-// Inject JWT Bearer Token into outgoing requests
-api.interceptors.request.use((config) => {
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+// Interceptor to add Bearer token to headers
+api.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    // Only access localStorage on the browser client
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('token');
+      if (token) {
+        // Safe header assignment across Axios v1.x+
+        config.headers.set('Authorization', `Bearer ${token}`);
+      }
     }
-  }
-  return config;
-});
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-// Crucial: Must have default export!
 export default api;

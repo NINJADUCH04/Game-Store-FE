@@ -34,22 +34,20 @@ export default function LoginPage() {
         login(response.data.access_token);
       }
     } catch (err: any) {
-      setError(
-        err.response?.data?.detail || 'Invalid username or password'
-      );
+      setError(err.response?.data?.detail || 'Invalid username or password');
     }
   };
 
   return (
     <div 
-      className="min-h-screen w-full flex items-center justify-center p-4 bg-cover bg-center bg-no-repeat relative"
+      className="min-h-screen w-screen m-0 p-4 flex items-center justify-center bg-cover bg-center bg-no-repeat fixed inset-0 overflow-y-auto"
       style={{ backgroundImage: "url('/wallpaper.jpg')" }}
     >
-      {/* Dark overlay so the form stays readable over the image */}
+      {/* Full overlay */}
       <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-xs" />
 
-      {/* Main card */}
-      <div className="relative z-10 w-full max-w-md p-6 bg-slate-900/90 rounded-lg shadow-xl border border-purple-900/50">
+      {/* Main Form Card */}
+      <div className="relative z-10 w-full max-w-md p-6 bg-slate-900/90 rounded-lg shadow-xl border border-purple-900/50 my-auto">
         <h2 className="text-2xl font-bold mb-6 text-center text-white">Store Login</h2>
 
         {registered && (
@@ -59,7 +57,7 @@ export default function LoginPage() {
         )}
 
         {error && (
-          <div className="bg-red-950/50 border border-red-800/60 text-red-300 p-3 rounded mb-4 text-sm">
+          <div className="bg-red-950/50 border border-red-800/60 text-red-300 p-3 rounded mb-4 text-sm text-center">
             {error}
           </div>
         )}

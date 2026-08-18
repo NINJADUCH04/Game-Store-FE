@@ -1,14 +1,22 @@
+import type { Metadata } from 'next';
 import { AuthProvider } from '@/context/AuthContext';
-import Navbar from '@/components/Navbar';
-import '@/app/globals.css';
+import '@/app/globals.css'; // Adjust path if your CSS is elsewhere
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export const metadata: Metadata = {
+  title: 'GameStore',
+  description: 'Digital Game Store',
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
-      <body className="bg-gray-50 text-gray-900 min-h-screen">
+      <body className="bg-[#0c0f1d] min-h-screen text-slate-100 antialiased">
         <AuthProvider>
-          <Navbar />
-          <main className="container mx-auto px-4 py-8">{children}</main>
+          {children}
         </AuthProvider>
       </body>
     </html>

@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import api from '@/services/api';
-import { useAuth } from '@/context/AuthContext';
+import Navbar from '@/components/Navbar';
 import Link from 'next/link';
 
 interface Product {
@@ -15,102 +14,145 @@ interface Product {
 }
 
 export default function ProductsPage() {
-  const { isAuthenticated } = useAuth();
-  const router = useRouter();
-
   const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  
+  // Pagination States
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [location, setLocation] = useState('');
-  const [loading, setLoading] = useState(true);
+  const pageSize = 10;
 
   useEffect(() => {
-    if (!isAuthenticated && typeof window !== 'undefined' && !localStorage.getItem('token')) {
-      router.push('/login');
-      return;
-    }
-
     const fetchProducts = async () => {
       setLoading(true);
       try {
-        const params: any = { page, page_size: 6 };
-        if (location) params.location = location;
-
-        const res = await api.get('/api/products', { params });
-        setProducts(res.data.items);
-        setTotalPages(res.data.total_pages);
+        const res = await api.get(`/api/products?page=${page}&page_size=${pageSize}`);
+        
+        if (res.data.items) {
+          setProducts(res.data.items);
+          setTotalPages(res.data.total_pages || Math.ceil(res.data.total / pageSize) || 1);
+        } else if (Array.isArray(res.data)) {
+          setProducts(res.data);
+          setTotalPages(1);
+        }
       } catch (err) {
-        console.error('Failed to load products', err);
+        console.error('Failed to fetch products', err);
       } finally {
         setLoading(false);
       }
     };
-
     fetchProducts();
-  }, [page, location, isAuthenticated, router]);
+  }, [page]);
+
+  const filteredProducts = products.filter((p) =>
+    p.title.toLowerCase().includes(search.toLowerCase()) ||
+    p.location.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center flex-wrap gap-4">
-        <h1 className="text-3xl font-bold">Digital Game Catalog</h1>
-        <select
-          value={location}
-          onChange={(e) => { setLocation(e.target.value); setPage(1); }}
-          className="border p-2 rounded bg-white"
-        >
-          <option value="">All Locations</option>
-          <option value="JO">Jordan (JO)</option>
-          <option value="SA">Saudi Arabia (SA)</option>
-        </select>
-      </div>
+    <div className="min-h-screen bg-[#0c0f1d] text-slate-100 flex flex-col">
+      <Navbar />
 
-      {loading ? (
-        <p className="text-center py-12 text-gray-500">Loading products...</p>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((item) => (
-            <div key={item.id} className="bg-white border rounded-lg p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
-              <div>
-                <span className="text-xs font-semibold uppercase px-2 py-1 bg-gray-100 rounded text-gray-600">
-                  {item.location}
-                </span>
-                <h2 className="text-xl font-extrabold text-blue-900 mt-2 mb-1">
-                  {item.title}
-                </h2>
-                <p className="text-gray-600 text-sm line-clamp-2 mb-4">{item.description}</p>
-              </div>
-              <div className="flex justify-between items-center mt-4 pt-3 border-t">
-                <span className="text-lg font-bold">${item.price.toFixed(2)}</span>
-                <Link
-                  href={`/products/${item.id}`}
-                  className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm hover:bg-blue-700"
-                >
-                  View Details
-                </Link>
-              </div>
-            </div>
-          ))}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full">
+        {/* Banner Section */}
+        <div className="mb-8 p-6 sm:p-8 bg-slate-900/90 rounded-2xl border border-cyan-500/30 shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="relative z-10">
+            <h1 className="text-3xl font-black font-orbitron text-white tracking-wide mb-2">
+              CATALOG & STOREFRONT
+            </h1>
+            <p className="text-slate-400 text-sm max-w-lg">
+              Explore instant-activation keys, digital expansions, and regional codes.
+            </p>
+          </div>
+
+          {/* Search Input */}
+          <div className="relative z-10 w-full md:w-72">
+            <input
+              type="text"
+              placeholder="Search page items..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full bg-slate-950 border border-cyan-500/30 text-white placeholder-slate-500 px-4 py-2.5 rounded-xl outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition text-sm"
+            />
+          </div>
+
+          <div className="absolute top-0 right-0 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
         </div>
-      )}
 
-      {/* Pagination Controls */}
-      <div className="flex justify-center items-center gap-4 mt-8">
-        <button
-          disabled={page <= 1}
-          onClick={() => setPage((p) => p - 1)}
-          className="px-4 py-2 border rounded disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-sm">Page {page} of {totalPages}</span>
-        <button
-          disabled={page >= totalPages}
-          onClick={() => setPage((p) => p + 1)}
-          className="px-4 py-2 border rounded disabled:opacity-50"
-        >
-          Next
-        </button>
-      </div>
+        {/* Loading State */}
+        {loading ? (
+          <div className="text-center py-24 text-cyan-400 font-orbitron text-lg animate-pulse tracking-widest">
+            LOADING GAME VAULT...
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="text-center py-20 bg-slate-900/50 rounded-2xl border border-slate-800">
+            <p className="text-slate-400 font-medium">No games found on this page.</p>
+          </div>
+        ) : (
+          /* Products Grid (10 Items) */
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+              {filteredProducts.map((game) => (
+                <div
+                  key={game.id}
+                  className="bg-slate-900/80 border border-slate-800 hover:border-cyan-500/50 rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:shadow-cyan-950/40 group relative overflow-hidden"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-[10px] font-orbitron font-bold text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 px-2 py-0.5 rounded uppercase tracking-wider">
+                        {game.location || 'GLOBAL'}
+                      </span>
+                      <span className="text-lg font-black font-orbitron text-cyan-400">
+                        ${game.price.toFixed(2)}
+                      </span>
+                    </div>
+
+                    <h3 className="text-base font-bold text-white mb-2 line-clamp-1 font-orbitron group-hover:text-cyan-300 transition">
+                      {game.title}
+                    </h3>
+
+                    <p className="text-slate-400 text-xs line-clamp-3 mb-5 leading-relaxed bg-slate-950/50 p-2.5 rounded-lg border border-slate-800/80">
+                      {game.description || 'No description provided.'}
+                    </p>
+                  </div>
+
+              
+<Link
+  href={`/products/${game.id}`}  // <-- Change from /buy/${game.id} to /products/${game.id}
+  className="w-full text-center bg-cyan-600 hover:bg-cyan-500 text-white font-orbitron text-xs font-bold py-2.5 rounded-xl transition uppercase tracking-wider block shadow-md shadow-cyan-950/50 cursor-pointer"
+>
+  View Details
+</Link>
+                </div>
+              ))}
+            </div>
+
+            {/* Pagination Controls */}
+            <div className="mt-10 flex items-center justify-center space-x-4">
+              <button
+                onClick={() => setPage((p) => Math.max(p - 1, 1))}
+                disabled={page === 1}
+                className="font-orbitron text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-950/50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                ← PREV
+              </button>
+
+              <span className="font-orbitron text-xs text-slate-400">
+                PAGE <strong className="text-cyan-400">{page}</strong> OF <strong className="text-white">{totalPages}</strong>
+              </span>
+
+              <button
+                onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
+                disabled={page >= totalPages}
+                className="font-orbitron text-xs font-bold px-4 py-2 rounded-lg bg-slate-900 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-950/50 disabled:opacity-40 disabled:cursor-not-allowed transition"
+              >
+                NEXT →
+              </button>
+            </div>
+          </>
+        )}
+      </main>
     </div>
   );
 }

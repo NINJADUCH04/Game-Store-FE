@@ -37,14 +37,12 @@ export default function RegisterPage() {
 
   return (
     <div 
-      className="min-h-screen w-full flex items-center justify-center p-4 bg-cover bg-center bg-no-repeat relative"
+      className="min-h-screen w-screen m-0 p-4 flex items-center justify-center bg-cover bg-center bg-no-repeat fixed inset-0 overflow-y-auto"
       style={{ backgroundImage: "url('/wallpaper.jpg')" }}
     >
-      {/* Dark overlay so the form stays readable over the image */}
       <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-xs" />
 
-      {/* Main card */}
-      <div className="relative z-10 w-full max-w-md p-6 bg-slate-900/90 rounded-lg shadow-xl border border-purple-900/50">
+      <div className="relative z-10 w-full max-w-md p-6 bg-slate-900/90 rounded-lg shadow-xl border border-purple-900/50 my-auto">
         <h2 className="text-2xl font-bold mb-2 text-center text-white">Create Account</h2>
         <p className="text-sm text-indigo-300 text-center mb-6">
           Sign up to start purchasing digital games
